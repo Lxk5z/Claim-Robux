@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claim Robux</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(315deg, rgba(101,0,94,1) 3%, rgba(60,132,206,1) 38%, rgba(48,238,226,1) 68%, rgba(255,25,25,1) 98%);
+            animation: gradient 15s ease infinite;
+            background-size: 400% 400%;
+            background-attachment: fixed;
+            padding: 20px;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        /* Wellen-Hintergrund */
+        .wave {
+            background: rgb(255 255 255 / 25%);
+            border-radius: 1000% 1000% 0 0;
+            position: fixed;
+            width: 200%;
+            height: 12em;
+            animation: wave 10s -3s linear infinite;
+            transform: translate3d(0, 0, 0);
+            opacity: 0.8;
+            bottom: 0;
+            left: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .wave:nth-of-type(2) {
+            bottom: -1.25em;
+            animation: wave 18s linear reverse infinite;
+            opacity: 0.8;
+        }
+
+        .wave:nth-of-type(3) {
+            bottom: -2.5em;
+            animation: wave 20s -1s reverse infinite;
+            opacity: 0.9;
+        }
+
+        @keyframes wave {
+            2% { transform: translateX(1); }
+            25% { transform: translateX(-25%); }
+            50% { transform: translateX(-50%); }
+            75% { transform: translateX(-25%); }
+            100% { transform: translateX(1); }
+        }
+
+        /* Liquid Glass Fenster */
+        .liquid-glass-card {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            padding: 44px 36px;
+            border-radius: 32px;
+            text-align: center;
+            color: #ffffff;
+            
+            /* Milchglas & Lichtbrechung */
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.22) 0%,
+                rgba(255, 255, 255, 0.06) 50%,
+                rgba(255, 255, 255, 0.14) 100%
+            );
+            backdrop-filter: blur(28px) saturate(160%);
+            -webkit-backdrop-filter: blur(28px) saturate(160%);
+            
+            /* Glaskanten & Tiefe */
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.65);
+            border-left: 1.5px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.35),
+                inset 0 1px 1px rgba(255, 255, 255, 0.5),
+                inset 0 -10px 25px rgba(255, 255, 255, 0.05);
+            
+            animation: floatIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes floatIn {
+            from {
+                opacity: 0;
+                transform: translateY(25px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Titel */
+        .title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Goldene Robux Münze (SVG) */
+        .robux-icon-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .robux-svg {
+            width: 82px;
+            height: 88px;
+            filter: drop-shadow(0 0 18px rgba(255, 214, 64, 0.341));
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .liquid-glass-card:hover .robux-svg {
+            transform: scale(1.08) rotate(3deg);
+        }
+
+        /* Code-Box zum Klicken & Kopieren */
+        .code-container {
+            position: relative;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 18px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .code-container:hover {
+            background: rgba(0, 0, 0, 0.28);
+            border-color: rgba(255, 230, 128, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .code-container:active {
+            transform: scale(0.98);
+        }
+
+        .code-container.is-expired .robux-code,
+        .code-container.is-expired .copy-hint,
+        .code-container.is-missing .robux-code,
+        .code-container.is-missing .copy-hint {
+            color: #ff6b6b;
+            text-shadow: none;
+        }
+
+        .code-container.is-missing {
+            cursor: default;
+        }
+
+        .code-container.is-missing:hover,
+        .code-container.is-missing:active {
+            background: rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.28);
+            transform: none;
+        }
+
+        .robux-code {
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #ffe885;
+            text-shadow: 0 0 16px rgba(255, 215, 64, 0.6);
+            user-select: all;
+        }
+
+        .copy-hint {
+            display: block;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.75);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .copy-hint.is-copied {
+            color: #a8ffbf;
+        }
+
+        .code-container.is-expired .copy-hint.is-copied {
+            color: #a8ffbf;
+        }
+
+        /* Untertitel */
+        .subtitle {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 30px;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Glass Button */
+        .redeem-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            padding: 16px 28px;
+            border-radius: 999px;
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.12));
+            border: 1.5px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 
+                0 10px 25px rgba(0, 0, 0, 0.2),
+                inset 0 1px 1px rgba(255, 255, 255, 0.7);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .redeem-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.2));
+            border-color: #ffffff;
+            transform: translateY(-3px);
+            box-shadow: 
+                0 15px 30px rgba(0, 0, 0, 0.28),
+                0 0 20px rgba(255, 255, 255, 0.35);
+        }
+
+        .redeem-btn:active {
+            transform: translateY(0);
+        }
+
+        .roblox-mini-logo {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        .redeem-btn[hidden] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Wellen-Hintergrund -->
+    <div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <!-- Liquid Glass Fenster -->
+    <main class="liquid-glass-card">
+        <h1 class="title">Einlösen deines Robux-Codes!</h1>
+
+        <!-- Robux-Logo -->
+        <div class="robux-icon-wrapper">
+            <img class="robux-svg" src="robuxIcon.png" alt="Robux-Logo">
+        </div>
+
+        <!-- Anklickbare Code-Box -->
+        <div class="code-container" id="copyBox" title="Klicken zum Kopieren">
+            <div class="robux-code" id="robuxCode"></div>
+            <span class="copy-hint" id="copyHint">Klicken, um den Code zu kopieren 📋</span>
+        </div>
+
+        <p class="subtitle">Du erhältst 1050 Robux</p>
+
+        <!-- Direktlink zur Roblox Redeem Seite -->
+        <a id="redeemButton" href="#" target="_blank" rel="noopener noreferrer" class="redeem-btn">
+            <svg class="roblox-mini-logo" viewBox="0 0 24 24" style="fill:white">
+                <path d="M5.164 0L.16 18.928 18.836 24 23.84 5.072 5.164 0zm8.747 15.354l-5.219-1.417 1.399-5.29 5.22 1.418-1.4 5.289z"/>
+            </svg>
+            Direkt bei Roblox einlösen
+        </a>
+    </main>
+
+    <script>
+        let robuxCode = '';
+        const codeAvailable = 'fehlt'; // fehlt / abgelaufen / bereit
+
+        if (!['abgelaufen', 'bereit', 'fehlt'].includes(codeAvailable)) {
+            throw new Error('codeAvailable muss "abgelaufen", "bereit" oder "fehlt" sein.');
+        }
+
+        if (codeAvailable === 'fehlt') {
+            robuxCode = '? ? ?';
+        }
+
+        const copyBox = document.getElementById('copyBox');
+        const robuxCodeElement = document.getElementById('robuxCode');
+        const copyHint = document.getElementById('copyHint');
+        const redeemButton = document.getElementById('redeemButton');
+        const defaultHint = 'Klicken, um den Code zu kopieren 📋';
+
+        robuxCodeElement.textContent = robuxCode;
+        redeemButton.href = `https://www.roblox.com/redeem?code=${encodeURIComponent(robuxCode)}`;
+
+        if (codeAvailable === 'abgelaufen') {
+            copyBox.classList.add('is-expired');
+            copyHint.textContent = 'Der Code ist abgelaufen';
+        } else if (codeAvailable === 'fehlt') {
+            copyBox.classList.add('is-missing');
+            copyBox.removeAttribute('title');
+            copyHint.textContent = 'Code ist noch nicht verfügbar. Schau morgen nochmal vorbei!';
+            redeemButton.hidden = true;
+        }
+
+        if (codeAvailable !== 'fehlt') {
+            copyBox.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(robuxCode);
+                    copyHint.textContent = 'Code kopiert! ✅';
+                    copyHint.classList.add('is-copied');
+
+                    setTimeout(() => {
+                        copyHint.textContent = codeAvailable === 'abgelaufen'
+                            ? 'Der Code ist abgelaufen'
+                            : defaultHint;
+                        copyHint.classList.remove('is-copied');
+                    }, 2500);
+                } catch (error) {
+                    copyHint.textContent = 'Kopieren fehlgeschlagen. Bitte Code markieren.';
+                    setTimeout(() => {
+                        copyHint.textContent = codeAvailable === 'abgelaufen'
+                            ? 'Der Code ist abgelaufen'
+                            : defaultHint;
+                    }, 2500);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
