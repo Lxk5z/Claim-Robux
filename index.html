@@ -2,27 +2,37 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Claim Robux</title>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            touch-action: manipulation;
+            overscroll-behavior: none;
         }
 
         body {
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             justify-content: center;
             align-items: center;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            overflow: hidden;
-            background: linear-gradient(315deg, rgba(101,0,94,1) 3%, rgba(60,132,206,1) 38%, rgba(48,238,226,1) 68%, rgba(255,25,25,1) 98%);
+            overflow-x: hidden;
+            background: linear-gradient(315deg, rgb(99, 0, 86) 3%, rgb(150, 5, 169) 38%, rgb(68, 4, 89) 68%, rgb(170, 7, 203) 98%);
             animation: gradient 15s ease infinite;
             background-size: 400% 400%;
             background-attachment: fixed;
-            padding: 20px;
+            padding: 16px;
         }
 
         @keyframes gradient {
@@ -33,7 +43,7 @@
 
         /* Wellen-Hintergrund */
         .wave {
-            background: rgb(255 255 255 / 25%);
+            background: rgba(202, 63, 234, 0.25);
             border-radius: 1000% 1000% 0 0;
             position: fixed;
             width: 200%;
@@ -67,17 +77,16 @@
             100% { transform: translateX(1); }
         }
 
-        /* Liquid Glass Fenster */
+        /* Liquid Glass Basis-Design für beide Fenster */
         .liquid-glass-card {
             position: relative;
             width: 100%;
             max-width: 480px;
-            padding: 44px 36px;
+            padding: 36px 28px;
             border-radius: 32px;
             text-align: center;
             color: #ffffff;
-            
-            /* Milchglas & Lichtbrechung */
+
             background: linear-gradient(
                 135deg,
                 rgba(255, 255, 255, 0.22) 0%,
@@ -86,23 +95,35 @@
             );
             backdrop-filter: blur(28px) saturate(160%);
             -webkit-backdrop-filter: blur(28px) saturate(160%);
-            
-            /* Glaskanten & Tiefe */
+
             border: 1px solid rgba(255, 255, 255, 0.35);
             border-top: 1.5px solid rgba(255, 255, 255, 0.65);
             border-left: 1.5px solid rgba(255, 255, 255, 0.5);
-            box-shadow: 
+            box-shadow:
                 0 25px 50px -12px rgba(0, 0, 0, 0.35),
                 inset 0 1px 1px rgba(255, 255, 255, 0.5),
                 inset 0 -10px 25px rgba(255, 255, 255, 0.05);
-            
-            animation: floatIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+            animation: floatIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .liquid-glass-card.quiz-card {
+            max-width: 620px;
+            min-height: 490px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px 24px 24px;
+        }
+
+        .liquid-glass-card[hidden] {
+            display: none;
         }
 
         @keyframes floatIn {
             from {
                 opacity: 0;
-                transform: translateY(25px) scale(0.96);
+                transform: translateY(18px) scale(0.97);
             }
             to {
                 opacity: 1;
@@ -110,7 +131,283 @@
             }
         }
 
-        /* Titel */
+        /* --- QUIZ STYLES --- */
+        .quiz-header {
+            margin-bottom: 16px;
+        }
+
+        .quiz-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            margin-bottom: 10px;
+        }
+
+        .question-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.3;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .question-type-hint {
+            margin-top: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(210, 210, 220, 0.72);
+            letter-spacing: 0.3px;
+        }
+
+        .question-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin: 8px 0 20px;
+            gap: 10px;
+        }
+
+        /* Auswahl-Optionen (Single & Multi) */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            width: 100%;
+        }
+
+        @media (max-width: 520px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            width: 100%;
+            min-height: 54px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            border: 1.5px solid rgba(255, 255, 255, 0.32);
+            background: rgba(0, 0, 0, 0.22);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .option-btn:active {
+            transform: scale(0.97);
+        }
+
+        .option-btn.is-selected {
+            background: rgba(255, 255, 255, 0.28);
+            border-color: #ffffff;
+            box-shadow: 0 0 18px rgba(255, 255, 255, 0.28);
+        }
+
+        .option-btn.is-correct {
+            background: rgba(46, 213, 115, 0.36) !important;
+            border-color: #2ed573 !important;
+            color: #eafff2 !important;
+            box-shadow: 0 0 20px rgba(46, 213, 115, 0.45) !important;
+        }
+
+        .option-btn.is-wrong {
+            background: rgba(255, 71, 87, 0.38) !important;
+            border-color: #ff6b81 !important;
+            color: #ffe6ea !important;
+            box-shadow: 0 0 18px rgba(255, 71, 87, 0.4) !important;
+        }
+
+        /* Sortier-Liste (Frage 1 & 8) */
+        .sortable-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            position: relative;
+        }
+
+        .sortable-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            min-height: 56px;
+            padding: 10px 14px;
+            border-radius: 18px;
+            background: rgba(0, 0, 0, 0.24);
+            border: 1.5px solid rgba(255, 255, 255, 0.32);
+            cursor: grab;
+            touch-action: none;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .sortable-item.is-dragging {
+            cursor: grabbing;
+            background: rgba(255, 255, 255, 0.28);
+            border-color: #ffffff;
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.4);
+            z-index: 20;
+            transform: scale(1.02);
+        }
+
+        .sortable-item.is-correct {
+            background: rgba(46, 213, 115, 0.34);
+            border-color: #2ed573;
+            box-shadow: 0 0 18px rgba(46, 213, 115, 0.38);
+        }
+
+        .sortable-item.is-wrong {
+            background: rgba(255, 71, 87, 0.36);
+            border-color: #ff6b81;
+            box-shadow: 0 0 18px rgba(255, 71, 87, 0.38);
+        }
+
+        .rank-tag {
+            flex-shrink: 0;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            color: #101820;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .rank-1 { background: #2ed573; color: #092012; }
+        .rank-2 { background: #a8e638; color: #192405; }
+        .rank-3 { background: #ffd166; color: #2b1d02; }
+        .rank-4 { background: #ff9f43; color: #2b1402; }
+
+        .item-label {
+            flex: 1;
+            text-align: left;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .drag-handle {
+            font-size: 1.1rem;
+            opacity: 0.75;
+            padding: 0 4px;
+        }
+
+        .move-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .move-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .move-btn:active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .feedback-banner {
+            min-height: 22px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #ffe885;
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        /* Navigation unten im Quiz-Fenster */
+        .quiz-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .page-indicator {
+            font-size: 0.92rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.95);
+            background: rgba(0, 0, 0, 0.24);
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            min-width: 78px;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 18px;
+            min-height: 44px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            cursor: pointer;
+            touch-action: manipulation;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.18));
+            border-color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* --- ROBUX FENSTER STYLES --- */
+        .robux-top-bar {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 18px;
+        }
+
+        .back-to-quiz-btn {
+            padding: 9px 16px;
+            font-size: 0.82rem;
+        }
+
         .title {
             font-size: 1.15rem;
             font-weight: 800;
@@ -120,7 +417,6 @@
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
         }
 
-        /* Goldene Robux Münze (SVG) */
         .robux-icon-wrapper {
             display: flex;
             justify-content: center;
@@ -139,7 +435,6 @@
             transform: scale(1.08) rotate(3deg);
         }
 
-        /* Code-Box zum Klicken & Kopieren */
         .code-container {
             position: relative;
             background: rgba(0, 0, 0, 0.2);
@@ -187,7 +482,6 @@
             letter-spacing: 2px;
             color: #ffe885;
             text-shadow: 0 0 16px rgba(255, 215, 64, 0.6);
-            user-select: all;
         }
 
         .copy-hint {
@@ -198,15 +492,11 @@
             font-weight: 500;
         }
 
-        .copy-hint.is-copied {
-            color: #a8ffbf;
-        }
-
+        .copy-hint.is-copied,
         .code-container.is-expired .copy-hint.is-copied {
             color: #a8ffbf;
         }
 
-        /* Untertitel */
         .subtitle {
             font-size: 1rem;
             font-weight: 700;
@@ -217,7 +507,6 @@
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
         }
 
-        /* Glass Button */
         .redeem-btn {
             display: inline-flex;
             align-items: center;
@@ -232,10 +521,9 @@
             font-weight: 700;
             letter-spacing: 0.8px;
             text-transform: uppercase;
-            
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.12));
             border: 1.5px solid rgba(255, 255, 255, 0.6);
-            box-shadow: 
+            box-shadow:
                 0 10px 25px rgba(0, 0, 0, 0.2),
                 inset 0 1px 1px rgba(255, 255, 255, 0.7);
             transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -245,7 +533,7 @@
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.2));
             border-color: #ffffff;
             transform: translateY(-3px);
-            box-shadow: 
+            box-shadow:
                 0 15px 30px rgba(0, 0, 0, 0.28),
                 0 0 20px rgba(255, 255, 255, 0.35);
         }
@@ -274,8 +562,29 @@
         <div class="wave"></div>
     </div>
 
-    <!-- Liquid Glass Fenster -->
-    <main class="liquid-glass-card">
+    <!-- 1. FRAGEN-FENSTER (Seiten 1 bis 10) -->
+    <section class="liquid-glass-card quiz-card" id="quizCard">
+        <div class="quiz-header">
+            <span class="quiz-badge" id="quizBadge">Frage 1 von 10</span>
+            <h2 class="question-title" id="questionTitle">Frage 1</h2>
+            <p class="question-type-hint" id="questionTypeHint">Reihenfolge</p>
+        </div>
+
+        <div class="question-content" id="questionContent"></div>
+
+        <div class="quiz-footer">
+            <button type="button" class="nav-btn" id="prevBtn">&lt; Zurück</button>
+            <span class="page-indicator" id="pageIndicator">1/10</span>
+            <button type="button" class="nav-btn" id="nextBtn">Nächste &gt;</button>
+        </div>
+    </section>
+
+    <!-- 2. ROBUX EINLÖSEN FENSTER (Seite 11) -->
+    <main class="liquid-glass-card" id="robuxCard" hidden>
+        <div class="robux-top-bar">
+            <button type="button" class="nav-btn back-to-quiz-btn" id="backFromRobuxBtn">&lt; Zurück</button>
+        </div>
+
         <h1 class="title">Einlösen deines Robux-Codes!</h1>
 
         <!-- Robux-Logo -->
@@ -301,6 +610,683 @@
     </main>
 
     <script>
+        // ==========================================
+        // 0. KEIN ZOOM & KEIN MARKIEREN (TOUCH & TASTATUR)
+        // ==========================================
+        document.addEventListener('selectstart', (e) => e.preventDefault());
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+        document.addEventListener('gesturestart', (e) => e.preventDefault());
+        document.addEventListener('gesturechange', (e) => e.preventDefault());
+        document.addEventListener('gestureend', (e) => e.preventDefault());
+
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+            }
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                e.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, { passive: false });
+
+        document.addEventListener('wheel', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if ((e.ctrlKey || e.metaKey) && ['a', 'c', 'x', '+', '-', '=', '0'].includes(key)) {
+                e.preventDefault();
+            }
+        });
+
+
+        // ==========================================
+// 1. BACKEND-HOOK (Google Apps Script Web-App, einmalig nach Frage 10)
+// ==========================================
+const BACKEND_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzWWsbbDOkWylSouK7PN_MmaAdhrQnhiOIn6gjYqWuKSfbI8Ce6ljFk8ks3OIfUFfJrgw/exec'; // <-- Web-App-URL eintragen!
+const SENT_FLAG_STORAGE_KEY = 'robuxQuizCompletedSent';
+
+async function sendFullQuizSummaryToBackend() {
+    if (localStorage.getItem(SENT_FLAG_STORAGE_KEY) === 'true') {
+        return;
+    }
+
+    const summary = questions.map((q) => {
+        const entry = ensureQuestionEntry(q);
+        return {
+            questionNumber: q.id,
+            questionText: q.title,
+            questionType: q.typeLabel,
+            wrongAttemptsCount: entry.wrongAttemptsCount || 0,
+            attempts: entry.attempts || []
+        };
+    });
+
+    const payload = {
+        completedAt: new Date().toISOString(),
+        totalWrongAttempts: summary.reduce((sum, item) => sum + item.wrongAttemptsCount, 0),
+        questions: summary
+    };
+
+    try {
+        await fetch(BACKEND_ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(payload),
+            keepalive: true
+        });
+
+        localStorage.setItem(SENT_FLAG_STORAGE_KEY, 'true');
+    } catch (err) {
+        console.debug('Konnte Daten nicht an Google Apps Script senden:', err);
+    }
+}
+
+        // ==========================================
+        // 2. FRAGEN-DEFINITIONEN (1 BIS 10)
+        // ==========================================
+        const TOTAL_QUESTIONS = 10;
+        const ROBUX_STEP = TOTAL_QUESTIONS + 1; // 11
+        const MAX_STEP_STORAGE_KEY = 'robuxQuizMaxStep';
+        const STATE_STORAGE_KEY = 'robuxQuizAnswersState';
+
+        const RANK_LABELS = [
+            { text: 'Erst beste', className: 'rank-1' },
+            { text: 'Zweit Beste', className: 'rank-2' },
+            { text: 'Dritt Beste', className: 'rank-3' },
+            { text: 'Viert Beste', className: 'rank-4' }
+        ];
+
+        const questions = [
+            {
+                id: 1,
+                title: 'Ordne meine Lieblingsessen. 🍽️',
+                type: 'sort',
+                typeLabel: 'Reihenfolge',
+                initialItems: ['Pizza', 'Döner', 'Burger', 'Vietnamesisch'],
+                correctOrder: ['Burger', 'Vietnamesisch', 'Döner', 'Pizza']
+            },
+            {
+                id: 2,
+                title: 'Was ist mein Lieblingsgetränk? 🥤',
+                type: 'single-any-valid',
+                typeLabel: 'Einfachauswahl',
+                options: ['Sprite', 'Apfelschorle', 'Spezi', 'Tee'],
+                validAnswers: ['Sprite', 'Spezi']
+            },
+            {
+                id: 3,
+                title: 'Welche Marke hab ich am meisten? 🧥',
+                type: 'single',
+                typeLabel: 'Einfachauswahl',
+                options: ['Adidas', '6PM', 'TheNorthFace', 'Nike'],
+                correctAnswers: ['TheNorthFace']
+            },
+            {
+                id: 4,
+                title: 'Was beschreibt mich alles am besten 😎',
+                type: 'multi-all-valid',
+                typeLabel: 'Mehrfachauswahl',
+                options: ['Komisch', 'cool', 'süß', 'hässlich', 'sportlich', 'kake'],
+                validAnswers: ['Komisch', 'cool', 'süß', 'hässlich', 'sportlich', 'kake']
+            },
+            {
+                id: 5,
+                title: 'Was sind meine Hobbys? 🎯',
+                type: 'multi-exact',
+                typeLabel: 'Mehrfachauswahl',
+                options: ['Karate', 'Programmieren', 'Fußball', 'Tanzen', 'Goonen', 'Kraftsport'],
+                correctAnswers: ['Karate', 'Programmieren', 'Kraftsport']
+            },
+            {
+                id: 6,
+                title: 'Was zocke ich gerade? 🎮',
+                type: 'multi-exact',
+                typeLabel: 'Mehrfachauswahl',
+                options: ['Fortnite', 'Minecraft', 'Roblox', 'GTA'],
+                correctAnswers: ['Minecraft', 'Roblox']
+            },
+            {
+                id: 7,
+                title: 'Was ist mein lieblings Bewegungsmittel? 🚴',
+                type: 'single',
+                typeLabel: 'Einfachauswahl',
+                options: ['Zu fuß', 'Fahrrad', 'auto', 'eroller'],
+                correctAnswers: ['Fahrrad']
+            },
+            {
+                id: 8,
+                title: 'Ordne meine Lieblingssnacks 🍪',
+                type: 'sort',
+                typeLabel: 'Reihenfolge',
+                initialItems: ['Chips', 'Schokolade', 'Gummibärchen', 'Kekse'],
+                correctOrder: ['Kekse', 'Schokolade', 'Chips', 'Gummibärchen']
+            },
+            {
+                id: 9,
+                title: 'Schätze meinen durchschnittlichen schlaf. 😴',
+                type: 'single',
+                typeLabel: 'Einfachauswahl',
+                options: ['6 Stunden', '7 Stunden', '8 Stunden', '9 Stunden'],
+                correctAnswers: ['7 Stunden']
+            },
+            {
+                id: 10,
+                title: 'Was war mal mein Haustier? 🐾',
+                type: 'single',
+                typeLabel: 'Einfachauswahl',
+                options: ['Ein Hund', 'Eine Katze', 'Zwei Hunde', 'Zwei Katzen'],
+                correctAnswers: ['Zwei Katzen']
+            }
+        ];
+
+
+        // ==========================================
+        // 3. LOCALSTORAGE & FORTSCHRITT-VERWALTUNG
+        // ==========================================
+        function getMaxSavedStep() {
+            const saved = parseInt(localStorage.getItem(MAX_STEP_STORAGE_KEY), 10);
+            if (isNaN(saved) || saved < 1) return 1;
+            return Math.min(saved, ROBUX_STEP);
+        }
+
+        function updateMaxSavedStep(step) {
+            const currentMax = getMaxSavedStep();
+            if (step > currentMax) {
+                localStorage.setItem(MAX_STEP_STORAGE_KEY, String(step));
+            }
+        }
+
+        function loadAnswersState() {
+            try {
+                const raw = localStorage.getItem(STATE_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveAnswersState(state) {
+            localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(state));
+        }
+
+        let answersState = loadAnswersState();
+        let currentStep = getMaxSavedStep();
+        updateMaxSavedStep(currentStep);
+        let isAdvancing = false;
+
+        function ensureQuestionEntry(q) {
+            if (!answersState[q.id]) {
+                if (q.type === 'sort') {
+                    answersState[q.id] = {
+                        order: [...q.initialItems],
+                        solved: false,
+                        checked: false,
+                        attempts: [],
+                        wrongAttemptsCount: 0
+                    };
+                } else {
+                    answersState[q.id] = {
+                        selected: [],
+                        solved: false,
+                        checked: false,
+                        attempts: [],
+                        wrongAttemptsCount: 0
+                    };
+                }
+            } else {
+                // Rückwärtskompatibilität falls alte Daten ohne attempts im localStorage liegen
+                if (!Array.isArray(answersState[q.id].attempts)) {
+                    answersState[q.id].attempts = [];
+                }
+                if (typeof answersState[q.id].wrongAttemptsCount !== 'number') {
+                    answersState[q.id].wrongAttemptsCount = answersState[q.id].attempts.filter(a => !a.isCorrect).length;
+                }
+            }
+            return answersState[q.id];
+        }
+
+        // Speichert jeden Klick auf "Nächste >" als eigenen Versuch in attempts
+        function recordAttempt(q, entry, submittedValue, isCorrect) {
+            const attemptNumber = entry.attempts.length + 1;
+            const attemptRecord = {
+                attemptNumber,
+                submitted: submittedValue,
+                isCorrect,
+                timestamp: new Date().toISOString()
+            };
+
+            entry.attempts.push(attemptRecord);
+            if (!isCorrect) {
+                entry.wrongAttemptsCount = entry.attempts.filter(a => !a.isCorrect).length;
+            }
+            entry.checked = true;
+            saveAnswersState(answersState);
+
+            return attemptRecord;
+        }
+
+        // Beim Neuladen auf einer höheren Seite sicherstellen, dass bereits passierte Fragen
+        // im Rückblick als richtig markiert erscheinen (ohne bestehende attempts zu löschen)
+        function hydrateCompletedStatesFromProgress() {
+            const maxStep = getMaxSavedStep();
+            for (let qNum = 1; qNum < maxStep; qNum++) {
+                const q = questions[qNum - 1];
+                const entry = ensureQuestionEntry(q);
+                if (q.type === 'sort') {
+                    entry.order = [...q.correctOrder];
+                    entry.solved = true;
+                } else if (q.type === 'single-any-valid') {
+                    entry.selected = [...q.validAnswers];
+                    entry.solved = true;
+                } else if (q.type === 'multi-all-valid') {
+                    entry.selected = entry.selected?.length
+                        ? entry.selected
+                        : [...q.validAnswers];
+                    entry.solved = true;
+                } else {
+                    entry.selected = [...q.correctAnswers];
+                    entry.solved = true;
+                }
+            }
+            saveAnswersState(answersState);
+        }
+
+        hydrateCompletedStatesFromProgress();
+
+
+        // ==========================================
+        // 4. RENDERING & INTERAKTION
+        // ==========================================
+        const quizCard = document.getElementById('quizCard');
+        const robuxCard = document.getElementById('robuxCard');
+        const quizBadge = document.getElementById('quizBadge');
+        const questionTitle = document.getElementById('questionTitle');
+        const questionTypeHint = document.getElementById('questionTypeHint');
+        const questionContent = document.getElementById('questionContent');
+        const pageIndicator = document.getElementById('pageIndicator');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const backFromRobuxBtn = document.getElementById('backFromRobuxBtn');
+
+        function renderStep() {
+            updateMaxSavedStep(currentStep);
+
+            if (currentStep === ROBUX_STEP) {
+                quizCard.hidden = true;
+                robuxCard.hidden = false;
+                return;
+            }
+
+            robuxCard.hidden = true;
+            quizCard.hidden = false;
+
+            const q = questions[currentStep - 1];
+            const entry = ensureQuestionEntry(q);
+
+            quizBadge.textContent = `Frage ${q.number || q.id} von ${TOTAL_QUESTIONS}`;
+            questionTitle.textContent = q.title;
+            questionTypeHint.textContent = q.typeLabel;
+            pageIndicator.textContent = `${q.id}/${TOTAL_QUESTIONS}`;
+
+            prevBtn.disabled = currentStep === 1 || isAdvancing;
+            nextBtn.disabled = isAdvancing;
+            nextBtn.textContent = currentStep === TOTAL_QUESTIONS ? 'Freischalten >' : 'Nächste >';
+
+            questionContent.innerHTML = '';
+
+            if (q.type === 'sort') {
+                renderSortQuestion(q, entry);
+            } else {
+                renderChoiceQuestion(q, entry);
+            }
+
+            const feedbackEl = document.createElement('div');
+            feedbackEl.className = 'feedback-banner';
+            feedbackEl.id = 'feedbackBanner';
+            if (entry.solved) {
+                feedbackEl.textContent = 'Bereits richtig gelöst ✅';
+                feedbackEl.style.color = '#a8ffbf';
+            }
+            questionContent.appendChild(feedbackEl);
+        }
+
+        function renderChoiceQuestion(q, entry) {
+            const grid = document.createElement('div');
+            grid.className = 'options-grid';
+
+            const isSingle = q.type === 'single' || q.type === 'single-any-valid';
+
+            q.options.forEach((option) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn';
+                btn.textContent = option;
+
+                const isSelected = entry.selected.includes(option);
+                if (isSelected) {
+                    btn.classList.add('is-selected');
+                }
+
+                if (entry.solved) {
+                    if (q.type === 'single-any-valid' && q.validAnswers.includes(option)) {
+                        btn.classList.add('is-correct');
+                    } else if (q.type === 'multi-all-valid' && isSelected) {
+                        btn.classList.add('is-correct');
+                    } else if (Array.isArray(q.correctAnswers) && q.correctAnswers.includes(option)) {
+                        btn.classList.add('is-correct');
+                    }
+                }
+
+                btn.addEventListener('click', () => {
+                    if (isAdvancing) return;
+
+                    grid.querySelectorAll('.option-btn').forEach((el) => {
+                        el.classList.remove('is-correct', 'is-wrong');
+                    });
+                    const banner = document.getElementById('feedbackBanner');
+                    if (banner) banner.textContent = '';
+
+                    if (isSingle) {
+                        entry.selected = [option];
+                    } else {
+                        if (entry.selected.includes(option)) {
+                            entry.selected = entry.selected.filter((item) => item !== option);
+                        } else {
+                            entry.selected.push(option);
+                        }
+                    }
+
+                    entry.checked = false;
+                    saveAnswersState(answersState);
+
+                    grid.querySelectorAll('.option-btn').forEach((el) => {
+                        el.classList.toggle('is-selected', entry.selected.includes(el.textContent));
+                    });
+                });
+
+                grid.appendChild(btn);
+            });
+
+            questionContent.appendChild(grid);
+        }
+
+        function renderSortQuestion(q, entry) {
+            const list = document.createElement('div');
+            list.className = 'sortable-list';
+
+            const refreshItems = () => {
+                list.innerHTML = '';
+
+                entry.order.forEach((itemText, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'sortable-item';
+                    row.dataset.index = String(idx);
+
+                    if (entry.solved) {
+                        row.classList.add('is-correct');
+                    }
+
+                    const rankInfo = RANK_LABELS[idx] || { text: `${idx + 1}.`, className: 'rank-4' };
+                    const tag = document.createElement('span');
+                    tag.className = `rank-tag ${rankInfo.className}`;
+                    tag.textContent = rankInfo.text;
+
+                    const label = document.createElement('span');
+                    label.className = 'item-label';
+                    label.textContent = itemText;
+
+                    const controls = document.createElement('div');
+                    controls.className = 'move-controls';
+
+                    const upBtn = document.createElement('button');
+                    upBtn.type = 'button';
+                    upBtn.className = 'move-btn';
+                    upBtn.textContent = '▲';
+                    upBtn.disabled = idx === 0 || isAdvancing;
+                    upBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (idx > 0 && !isAdvancing) {
+                            [entry.order[idx - 1], entry.order[idx]] = [entry.order[idx], entry.order[idx - 1]];
+                            entry.checked = false;
+                            saveAnswersState(answersState);
+                            refreshItems();
+                        }
+                    });
+
+                    const downBtn = document.createElement('button');
+                    downBtn.type = 'button';
+                    downBtn.className = 'move-btn';
+                    downBtn.textContent = '▼';
+                    downBtn.disabled = idx === entry.order.length - 1 || isAdvancing;
+                    downBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (idx < entry.order.length - 1 && !isAdvancing) {
+                            [entry.order[idx + 1], entry.order[idx]] = [entry.order[idx], entry.order[idx + 1]];
+                            entry.checked = false;
+                            saveAnswersState(answersState);
+                            refreshItems();
+                        }
+                    });
+
+                    const handle = document.createElement('span');
+                    handle.className = 'drag-handle';
+                    handle.textContent = '☰';
+
+                    controls.appendChild(upBtn);
+                    controls.appendChild(downBtn);
+
+                    row.appendChild(tag);
+                    row.appendChild(label);
+                    row.appendChild(controls);
+                    row.appendChild(handle);
+
+                    row.addEventListener('pointerdown', (e) => {
+                        if (isAdvancing || e.target.closest('button')) return;
+                        row.setPointerCapture(e.pointerId);
+                        row.classList.add('is-dragging');
+
+                        const startY = e.clientY;
+                        const rowHeight = row.getBoundingClientRect().height + 10;
+
+                        const onPointerMove = (moveEvent) => {
+                            const deltaY = moveEvent.clientY - startY;
+                            row.style.transform = `translateY(${deltaY}px) scale(1.02)`;
+
+                            const stepShift = Math.round(deltaY / rowHeight);
+                            const targetIdx = Math.max(0, Math.min(entry.order.length - 1, idx + stepShift));
+
+                            if (targetIdx !== idx) {
+                                const [movedItem] = entry.order.splice(idx, 1);
+                                entry.order.splice(targetIdx, 0, movedItem);
+                                idx = targetIdx;
+                                entry.checked = false;
+                                saveAnswersState(answersState);
+                                refreshItems();
+                            }
+                        };
+
+                        const finishDrag = () => {
+                            row.classList.remove('is-dragging');
+                            row.style.transform = '';
+                            row.removeEventListener('pointermove', onPointerMove);
+                            row.removeEventListener('pointerup', finishDrag);
+                            row.removeEventListener('pointercancel', finishDrag);
+                        };
+
+                        row.addEventListener('pointermove', onPointerMove);
+                        row.addEventListener('pointerup', finishDrag);
+                        row.addEventListener('pointercancel', finishDrag);
+                    });
+
+                    list.appendChild(row);
+                });
+            };
+
+            refreshItems();
+            questionContent.appendChild(list);
+        }
+
+        function evaluateAndSubmitQuestion(q, entry) {
+            const banner = document.getElementById('feedbackBanner');
+            let isCorrect = false;
+            let selectedPayload = null;
+
+            if (q.type === 'sort') {
+                selectedPayload = [...entry.order];
+                const rows = questionContent.querySelectorAll('.sortable-item');
+                let allMatch = true;
+
+                entry.order.forEach((item, index) => {
+                    const row = rows[index];
+                    row.classList.remove('is-correct', 'is-wrong');
+                    if (item === q.correctOrder[index]) {
+                        row.classList.add('is-correct');
+                    } else {
+                        row.classList.add('is-wrong');
+                        allMatch = false;
+                    }
+                });
+
+                isCorrect = allMatch;
+            } else {
+                selectedPayload = [...entry.selected];
+                const buttons = questionContent.querySelectorAll('.option-btn');
+
+                if (entry.selected.length === 0) {
+                    if (banner) {
+                        banner.textContent = 'Wähle zuerst mindestens eine Antwort aus!';
+                        banner.style.color = '#ff6b81';
+                    }
+
+                    const attemptInfo = recordAttempt(q, entry, selectedPayload, false);
+
+                    return false;
+                }
+
+                if (q.type === 'single-any-valid') {
+                    const chosen = entry.selected[0];
+                    const pickedValid = q.validAnswers.includes(chosen);
+
+                    buttons.forEach((btn) => {
+                        btn.classList.remove('is-correct', 'is-wrong');
+                        if (pickedValid && q.validAnswers.includes(btn.textContent)) {
+                            btn.classList.add('is-correct');
+                        } else if (!pickedValid && btn.textContent === chosen) {
+                            btn.classList.add('is-wrong');
+                        }
+                    });
+
+                    isCorrect = pickedValid;
+                } else if (q.type === 'multi-all-valid') {
+                    buttons.forEach((btn) => {
+                        btn.classList.remove('is-correct', 'is-wrong');
+                        if (entry.selected.includes(btn.textContent)) {
+                            btn.classList.add('is-correct');
+                        }
+                    });
+                    isCorrect = entry.selected.length > 0;
+                } else if (q.type === 'single') {
+                    const chosen = entry.selected[0];
+                    const isRight = q.correctAnswers.includes(chosen);
+
+                    buttons.forEach((btn) => {
+                        btn.classList.remove('is-correct', 'is-wrong');
+                        if (btn.textContent === chosen) {
+                            btn.classList.add(isRight ? 'is-correct' : 'is-wrong');
+                        }
+                    });
+
+                    isCorrect = isRight;
+                } else if (q.type === 'multi-exact') {
+                    const expected = q.correctAnswers;
+                    const hasAllExpected = expected.every((ans) => entry.selected.includes(ans));
+                    const hasNoExtra = entry.selected.every((sel) => expected.includes(sel));
+
+                    buttons.forEach((btn) => {
+                        btn.classList.remove('is-correct', 'is-wrong');
+                        const txt = btn.textContent;
+                        if (entry.selected.includes(txt)) {
+                            btn.classList.add(expected.includes(txt) ? 'is-correct' : 'is-wrong');
+                        }
+                    });
+
+                    isCorrect = hasAllExpected && hasNoExtra;
+                }
+            }
+
+            // Versuch (richtig oder falsch) immer in RobuxQuizAnswersState protokollieren
+            const attemptInfo = recordAttempt(q, entry, selectedPayload, isCorrect);
+
+            if (isCorrect) {
+    entry.solved = true;
+    saveAnswersState(answersState);
+
+    // Einmalig senden, sobald die 10. und letzte Frage richtig gelöst wurde!
+    if (q.id === TOTAL_QUESTIONS) {
+        sendFullQuizSummaryToBackend();
+    }
+
+    if (banner) {
+        banner.textContent = 'Richtig! Weiter geht’s... ✨';
+        banner.style.color = '#a8ffbf';
+    }
+
+    isAdvancing = true;
+    nextBtn.disabled = true;
+    prevBtn.disabled = true;
+
+    setTimeout(() => {
+        isAdvancing = false;
+        if (currentStep < ROBUX_STEP) {
+            currentStep++;
+            renderStep();
+        }
+    }, 500);
+
+    return true;
+} else {
+                if (banner) {
+                    banner.textContent = 'Noch nicht ganz – korrigiere die roten Felder und versuch’s nochmal!';
+                    banner.style.color = '#ff6b81';
+                }
+                return false;
+            }
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1 && !isAdvancing) {
+                currentStep--;
+                renderStep();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (isAdvancing || currentStep > TOTAL_QUESTIONS) return;
+            const q = questions[currentStep - 1];
+            const entry = ensureQuestionEntry(q);
+            evaluateAndSubmitQuestion(q, entry);
+        });
+
+        backFromRobuxBtn.addEventListener('click', () => {
+            if (isAdvancing) return;
+            currentStep = TOTAL_QUESTIONS;
+            renderStep();
+        });
+
+        renderStep();
+
+
+        // ==========================================
+        // 5. DEINE BESTEHENDE ROBUX-CODE-LOGIK
+        // ==========================================
         let robuxCode = '';
         const codeAvailable = 'fehlt'; // fehlt / abgelaufen / bereit
 
@@ -327,7 +1313,7 @@
         } else if (codeAvailable === 'fehlt') {
             copyBox.classList.add('is-missing');
             copyBox.removeAttribute('title');
-            copyHint.textContent = 'Code ist noch nicht verfügbar. Schau morgen nochmal vorbei!';
+            copyHint.textContent = 'Code ist noch nicht verfügbar. Schau später nochmal vorbei!';
             redeemButton.hidden = true;
         }
 
